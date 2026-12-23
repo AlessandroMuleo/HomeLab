@@ -3,7 +3,7 @@
 # rsync --link-dest hardlinks unchanged files against the previous snapshot,
 # so every day is a full copy but only changed files take space.
 # Runs as root from cron (needs /etc/wireguard and the docker socket).
-set -euo pipefail
+set -Eeuo pipefail
 
 cd "$(dirname "$0")/.."
 # shellcheck source=/dev/null
@@ -24,6 +24,9 @@ fail() {
     notify "backup failed: $1"
     exit 1
 }
+
+# anything not handled below (e.g. docker not running) must alert too
+trap 'fail "unexpected error on line $LINENO"' ERR
 
 mountpoint -q "$(dirname "$DEST")" || fail "backup disk not mounted"
 mountpoint -q /mnt/hdd || fail "data disk not mounted"
